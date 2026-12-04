@@ -12,7 +12,7 @@ jobs:
     steps:
       - id: meta
         name: Docker meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: |
             quay.io/3scale-sre/aws-cvpn-pki-manager
