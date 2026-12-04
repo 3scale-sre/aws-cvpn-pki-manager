@@ -1,0 +1,46 @@
+# Every merge to main publishes an operator image, so a merged update here is a
+# deployment. Version updates are split by semver level; v0.x minors are gated
+# because Dependabot treats v0.12 -> v0.13 as a minor while the library is free to
+# break there. `ignore.update-types` does not apply to security updates.
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      patch:
+        patterns: ["*"]
+        update-types: ["patch"]
+      minor:
+        patterns: ["*"]
+        update-types: ["minor"]
+    ignore:
+      - dependency-name: "github.com/hashicorp/vault/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 1
+    # A minor tag is a runtime or distro jump (golang:1.26 -> 1.27, alpine:3.23 ->
+    # 3.24), which is a deliberate change, not a bump. Patches flow.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      ci:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
