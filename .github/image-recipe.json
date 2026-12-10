@@ -34,5 +34,39 @@
         ]
       }
     }
+  ],
+  "updates": [
+    {
+      "id": "base-images",
+      "stream": "1.26",
+      "selector": {
+        "type": "base-inputs",
+        "pins": [
+          {
+            "pin": "builder",
+            "repository": "mirror.gcr.io/library/golang",
+            "mode": "tag-line",
+            "line": "1.26"
+          },
+          {
+            "pin": "runtime",
+            "repository": "gcr.io/distroless/static",
+            "mode": "floating-tag",
+            "tag": "nonroot"
+          }
+        ]
+      },
+      "adapter": {
+        "shared": "recipe-base-inputs",
+        "recipe": ".github/image-recipe.json",
+        "inputs": {
+          "builder": "BUILDER_IMAGE",
+          "runtime": "RUNTIME_IMAGE"
+        }
+      },
+      "files": [
+        ".github/image-recipe.json"
+      ]
+    }
   ]
 }
