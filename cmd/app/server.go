@@ -637,10 +637,8 @@ func reportHttpError(msg string, err error, statusCode int, w http.ResponseWrite
 		"error": err.Error(),
 	}
 
-	for i, k := range keys {
-		if i%2 != 0 {
-			rsp[k] = keys[i+1]
-		}
+	for i := 0; i < len(keys); i += 2 {
+		rsp[keys[i]] = keys[i+1]
 	}
 
 	http.Error(w, jsonOutput(rsp), statusCode)
