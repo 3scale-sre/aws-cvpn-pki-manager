@@ -1,0 +1,4 @@
+.git
+build/
+**/.terraform*
+**/terraform.tfstate*

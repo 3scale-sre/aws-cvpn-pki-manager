@@ -22,17 +22,11 @@ updates:
       - dependency-name: "github.com/hashicorp/vault/*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
-  - package-ecosystem: docker
-    directory: "/"
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 1
-    # A minor tag is a runtime or distro jump (golang:1.26 -> 1.27, alpine:3.23 ->
-    # 3.24), which is a deliberate change, not a bump. Patches flow.
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+  # No docker ecosystem entry: the compiler and distroless runtime are digest-pinned
+  # `base_inputs` in .github/image-recipe.json, passed to the Dockerfile as build
+  # arguments without defaults. Dependabot cannot read or edit that recipe (and a
+  # Dockerfile ARG default would be overridden by it), so it would only open PRs
+  # that do not change the published image.
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -44,3 +38,7 @@ updates:
       ci:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Pinned together with `implementation_ref` in release.yaml by a reviewed
+      # change; Dependabot would only move one of the two.
+      - dependency-name: "3scale-sre/release-workflows"

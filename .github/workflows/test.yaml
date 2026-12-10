@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -13,12 +16,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
       - name: Run tests
         run: make test
 
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read digest-pinned base inputs
+        id: bases
+        run: |
+          {
+            echo 'args<<EOF'
+            jq -r '.images[] | select(.variant == "acpm") | .base_inputs | to_entries[] | "\(.key)=\(.value)"' .github/image-recipe.json
+            echo EOF
+          } >> "${GITHUB_OUTPUT}"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
@@ -28,7 +48,9 @@ jobs:
       - name: Build
         uses: docker/build-push-action@v7
         with:
+          context: .
           file: Dockerfile
+          build-args: ${{ steps.bases.outputs.args }}
           platforms: linux/amd64,linux/arm64
           push: false
           tags: quay.io/3scale-sre/aws-cvpn-pki-manager:test
