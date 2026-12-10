@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "producer": "acpm",
+  "source_paths": [
+    "cmd",
+    "pkg",
+    "go.mod",
+    "go.sum",
+    "test/check-image.sh",
+    ".github/workflows/release.yaml"
+  ],
+  "images": [
+    {
+      "variant": "acpm",
+      "repository": "quay.io/3scale-sre/aws-cvpn-pki-manager",
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "build_args": {},
+      "base_inputs": {
+        "BUILDER_IMAGE": "mirror.gcr.io/library/golang:1.26@sha256:65d5c09dbab15c96ac2601955ba8041a92bebc1ccba60a5a4ddb92565566ce45",
+        "RUNTIME_IMAGE": "gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5"
+      },
+      "checks": [
+        ["test/check-image.sh"]
+      ],
+      "ownership": {
+        "runtime_profile": "scratch/distroless-static",
+        "owner": "team-sre",
+        "update_sources": [
+          "Go compiler: BUILDER_IMAGE (mirror.gcr.io/library/golang)",
+          "Go modules: go.mod/go.sum (Dependabot gomod)",
+          "Distroless runtime data (CA certificates, tzdata, nonroot user): RUNTIME_IMAGE (gcr.io/distroless/static)"
+        ]
+      }
+    }
+  ]
+}

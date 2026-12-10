@@ -179,3 +179,20 @@ This operation revokes all the certificates for a given user:
 ```
 
 New certificates can still be issued for this user if required.
+
+## Development
+
+```bash
+make test             # go test ./... plus the Vault integration suite (needs podman/docker, jq, go)
+make container-build  # local image for the host architecture
+```
+
+The integration suite starts a dev Vault seeded by `test/tf-dataset1` and two ACPM containers (one with Vault, one with an unreachable Vault), exercises `/users`, `/crl`, `/readyz` and `/healthz`, and always removes its containers. It covers what ACPM does with Vault. Operations that need AWS (issuing a certificate, pushing the CRL to a Client VPN endpoint) are not covered by any automated test.
+
+## Image releases
+
+There are no version tags or manual releases. Every merge to `main` that changes a build input listed in [`.github/image-recipe.json`](.github/image-recipe.json) publishes an immutable candidate `quay.io/3scale-sre/aws-cvpn-pki-manager:acpm-ci-<workflow run number>-<sha12>` through the shared `3scale-sre/release-workflows` image workflow (see `.github/workflows/release.yaml`). A deliberate respin of the same source is a manual dispatch of the `release` workflow on `main`; it gets a new run number. Candidates are ordered by the numeric run number only.
+
+The Go compiler and distroless runtime images are digest-pinned `base_inputs` in the recipe and are passed to the Dockerfile as build arguments (`make container-build` reads them from the recipe). Updating them is a reviewed edit of those two digests in the recipe.
+
+Publication does not deploy anything. Rolling a candidate out is done by pinning it in `3scale-sre/platform`.
