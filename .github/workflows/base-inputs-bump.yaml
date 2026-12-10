@@ -1,0 +1,32 @@
+# Refreshes the two digests Dependabot cannot see: the Go toolchain line and the
+# distroless runtime data. Opens (or updates) one pull request that changes only
+# `.github/image-recipe.json`, labelled `automated/base-image-bump`, which Tide
+# merges once `test` and `build` pass. Nothing here deploys: merging a bump is a
+# build input, so `release.yaml` publishes a new `acpm-ci-*` candidate and the
+# pro-base poller promotes it.
+#
+# Keep `uses:` and `implementation_ref` on the same full release-workflows SHA.
+name: base-inputs-bump
+
+on:
+  schedule:
+    # Weekly. Toolchain patches and distroless runtime data move at most a few
+    # times a month, so this stays ahead without polling the registries hourly.
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    permissions:
+      contents: read
+    uses: 3scale-sre/release-workflows/.github/workflows/base-image-bump.yaml@c94d6942610303c0475f91c6df06d095a034e656
+    with:
+      implementation_ref: c94d6942610303c0475f91c6df06d095a034e656
+      recipe: .github/image-recipe.json
+      update: base-images
+      base_branch: main
+    secrets:
+      BUMP_TOKEN: ${{ secrets.BUMP_TOKEN }}
