@@ -22,9 +22,9 @@ jobs:
   bump:
     permissions:
       contents: read
-    uses: 3scale-sre/release-workflows/.github/workflows/base-image-bump.yaml@c94d6942610303c0475f91c6df06d095a034e656
+    uses: 3scale-sre/release-workflows/.github/workflows/base-image-bump.yaml@de716379dadd9377c9dab5e7239dd1731124c0fc
     with:
-      implementation_ref: c94d6942610303c0475f91c6df06d095a034e656
+      implementation_ref: de716379dadd9377c9dab5e7239dd1731124c0fc
       recipe: .github/image-recipe.json
       update: base-images
       base_branch: main

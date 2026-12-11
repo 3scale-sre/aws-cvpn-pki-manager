@@ -46,13 +46,21 @@
             "pin": "builder",
             "repository": "mirror.gcr.io/library/golang",
             "mode": "tag-line",
-            "line": "1.26"
+            "line": "1.26",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ]
           },
           {
             "pin": "runtime",
             "repository": "gcr.io/distroless/static",
             "mode": "floating-tag",
-            "tag": "nonroot"
+            "tag": "nonroot",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ]
           }
         ]
       },
